@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compare & Save - Currency Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+
+        .calculator-section {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #1e40af 100%);
+            padding: 60px 40px 80px;
+            border-radius: 0 0 30px 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 30px;
+        }
+
+        .badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .heading {
+            color: white;
+            font-size: 42px;
+            font-weight: 600;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 50px;
+            line-height: 1.2;
+        }
+
+        .calculator-wrapper {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+        }
+
+        .input-panel {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            border-radius: 20px;
+            padding: 30px;
+            width: 320px;
+            flex-shrink: 0;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .input-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .input-group {
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .input-group input {
+            flex: 1;
+            border: none;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+            outline: none;
+        }
+
+        .currency-select {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 15px;
+            background: white;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #1f2937;
+        }
+
+        .currency-select img {
+            width: 24px;
+            height: 16px;
+            border-radius: 2px;
+        }
+
+        .dropdown-select {
+            width: 100%;
+            background: white;
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 14px;
+            color: #1f2937;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            margin-bottom: 25px;
+        }
+
+        .exchange-rate {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #4ade80;
+            font-size: 14px;
+        }
+
+        .live-indicator::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #4ade80;
+            border-radius: 50%;
+        }
+
+        .disclaimer {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .results-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .result-card.highlighted {
+            border: 2px solid #22c55e;
+            box-shadow: 0 4px 20px rgba(34, 197, 94, 0.15);
+        }
+
+        .provider-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-width: 200px;
+        }
+
+        .provider-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .provider-icon.a2a {
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            color: white;
+        }
+
+        .provider-icon.skydo {
+            background: #e8f5e9;
+            color: #4caf50;
+        }
+
+        .provider-icon.wise {
+            background: #e8f5e9;
+            color: #4caf50;
+        }
+
+        .provider-icon.indian-banks {
+            background: #fff3e0;
+        }
+
+        .provider-details h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 2px;
+        }
+
+        .provider-details .subtitle {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .provider-details .time {
+            font-size: 13px;
+            color: #3b82f6;
+            margin-top: 3px;
+        }
+
+        .metric {
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .receive-amount {
+            text-align: right;
+            min-width: 150px;
+        }
+
+        .receive-label {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-bottom: 5px;
+        }
+
+        .receive-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #22c55e;
+        }
+
+        .receive-value.secondary {
+            color: #1f2937;
+        }
+
+        .comparison-note {
+            font-size: 12px;
+            color: #ef4444;
+            margin-top: 3px;
+        }
+
+        .comparison-note a {
+            color: #22c55e;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        /* Flag icons using emoji */
+        .flag-us::before {
+            content: '';
+            display: inline-block;
+            width: 24px;
+            height: 16px;
+            background: linear-gradient(180deg,
+                #bf0a30 0%, #bf0a30 7.7%,
+                white 7.7%, white 15.4%,
+                #bf0a30 15.4%, #bf0a30 23.1%,
+                white 23.1%, white 30.8%,
+                #bf0a30 30.8%, #bf0a30 38.5%,
+                white 38.5%, white 46.2%,
+                #bf0a30 46.2%, #bf0a30 53.9%,
+                white 53.9%, white 61.6%,
+                #bf0a30 61.6%, #bf0a30 69.3%,
+                white 69.3%, white 77%,
+                #bf0a30 77%, #bf0a30 84.7%,
+                white 84.7%, white 92.4%,
+                #bf0a30 92.4%, #bf0a30 100%
+            );
+            border-radius: 2px;
+            margin-right: 8px;
+        }
+
+        .skydo-logo {
+            font-weight: 700;
+            font-size: 14px;
+            color: #1f2937;
+        }
+
+        .skydo-logo span {
+            color: #9ca3af;
+        }
+
+        .wise-logo {
+            font-weight: 700;
+            font-size: 14px;
+            color: #22c55e;
+        }
+
+        .indian-flag {
+            width: 24px;
+            height: 16px;
+            background: linear-gradient(180deg, #ff9933 0%, #ff9933 33.3%, white 33.3%, white 66.6%, #138808 66.6%, #138808 100%);
+            border-radius: 2px;
+            position: relative;
+        }
+
+        .indian-flag::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 6px;
+            height: 6px;
+            border: 1px solid #000080;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+    <section class="calculator-section">
+        <div class="container">
+            <div style="text-align: center;">
+                <span class="badge">Compare & Save</span>
+            </div>
+
+            <h1 class="heading">See The Difference, Enter Your Invoice Amount And Compare What You'd Receive</h1>
+
+            <div class="calculator-wrapper">
+                <div class="input-panel">
+                    <label class="input-label">Client Pays</label>
+                    <div class="input-group">
+                        <input type="text" value="24500" id="amount">
+                        <button class="currency-select">
+                            <svg width="24" height="16" viewBox="0 0 24 16" fill="none">
+                                <rect width="24" height="16" rx="2" fill="#B22234"/>
+                                <rect y="1.23" width="24" height="1.23" fill="white"/>
+                                <rect y="3.69" width="24" height="1.23" fill="white"/>
+                                <rect y="6.15" width="24" height="1.23" fill="white"/>
+                                <rect y="8.62" width="24" height="1.23" fill="white"/>
+                                <rect y="11.08" width="24" height="1.23" fill="white"/>
+                                <rect y="13.54" width="24" height="1.23" fill="white"/>
+                                <rect width="9.6" height="8.62" fill="#3C3B6E"/>
+                            </svg>
+                            USD
+                            <svg width="10" height="6" viewBox="0 0 10 6" fill="none">
+                                <path d="M1 1L5 5L9 1" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <label class="input-label">Your Payment Method</label>
+                    <select class="dropdown-select">
+                        <option>Global Bank Account</option>
+                    </select>
+
+                    <div class="exchange-rate">
+                        1USD = 83.5INR
+                        <span class="live-indicator">Live</span>
+                    </div>
+
+                    <p class="disclaimer">Calculator Is Provided For Comparison Purposes Only*</p>
+                </div>
+
+                <div class="results-panel">
+                    <div class="result-card highlighted">
+                        <div class="provider-info">
+                            <div class="provider-icon a2a">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                    <circle cx="12" cy="12" r="10" stroke="white" stroke-width="2"/>
+                                    <path d="M8 12H16M12 8V16" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <div class="provider-details">
+                                <h4>A2A Global</h4>
+                                <p class="subtitle">International account to account payments</p>
+                                <p class="time">2-4 hours</p>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <p class="metric-label">Loss</p>
+                            <p class="metric-value">&#8377;0.00</p>
+                        </div>
+                        <div class="metric">
+                            <p class="metric-label">Rate</p>
+                            <p class="metric-value">&#8377;83.50</p>
+                        </div>
+                        <div class="receive-amount">
+                            <p class="receive-label">You Receive</p>
+                            <p class="receive-value">&#8377;83,500</p>
+                        </div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="provider-info">
+                            <div class="provider-icon skydo">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                    <path d="M4 12L8 12M8 12L12 12M12 12L16 12M16 12L20 12" stroke="#4CAF50" stroke-width="3" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <div class="provider-details">
+                                <h4 class="skydo-logo">sky<span>do</span></h4>
+                                <p class="time">1-2 Days</p>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <p class="metric-label">Loss</p>
+                            <p class="metric-value">&#8377;0.00</p>
+                        </div>
+                        <div class="metric">
+                            <p class="metric-label">Rate</p>
+                            <p class="metric-value">&#8377;83.50</p>
+                        </div>
+                        <div class="receive-amount">
+                            <p class="receive-label">You Receive</p>
+                            <p class="receive-value secondary">&#8377;2,50,082.50</p>
+                            <p class="comparison-note">Lose &#8377;1119 vs <a href="#">A2A</a></p>
+                        </div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="provider-info">
+                            <div class="provider-icon wise">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                    <circle cx="12" cy="12" r="10" stroke="#4CAF50" stroke-width="2"/>
+                                    <path d="M8 12L11 15L16 9" stroke="#4CAF50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="provider-details">
+                                <h4 class="wise-logo">Wise</h4>
+                                <p class="time">1-2 Days</p>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <p class="metric-label">Loss</p>
+                            <p class="metric-value">&#8377;0.00</p>
+                        </div>
+                        <div class="metric">
+                            <p class="metric-label">Rate</p>
+                            <p class="metric-value">&#8377;83.50</p>
+                        </div>
+                        <div class="receive-amount">
+                            <p class="receive-label">You Receive</p>
+                            <p class="receive-value secondary">&#8377;2,50,082.50</p>
+                            <p class="comparison-note">Lose &#8377;1119 vs <a href="#">A2A</a></p>
+                        </div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="provider-info">
+                            <div class="provider-icon indian-banks">
+                                <svg width="24" height="16" viewBox="0 0 24 16" fill="none">
+                                    <rect width="24" height="5.33" fill="#FF9933"/>
+                                    <rect y="5.33" width="24" height="5.34" fill="white"/>
+                                    <rect y="10.67" width="24" height="5.33" fill="#138808"/>
+                                    <circle cx="12" cy="8" r="2" stroke="#000080" stroke-width="0.5" fill="none"/>
+                                </svg>
+                            </div>
+                            <div class="provider-details">
+                                <h4>Indian banks</h4>
+                                <p class="time">3-5 Days</p>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <p class="metric-label">Loss</p>
+                            <p class="metric-value">&#8377;0.00</p>
+                        </div>
+                        <div class="metric">
+                            <p class="metric-label">Rate</p>
+                            <p class="metric-value">&#8377;83.50</p>
+                        </div>
+                        <div class="receive-amount">
+                            <p class="receive-label">You Receive</p>
+                            <p class="receive-value secondary">&#8377;2,50,082.50</p>
+                            <p class="comparison-note">Lose &#8377;1119 vs <a href="#">A2A</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>
